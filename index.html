@@ -1730,6 +1730,10 @@ function undo(){
 }
 async function winner(){
   if(busy||!teams.length)return;busy=true;renderRound();renderHist();$('sbWin').disabled=true;
+  // los puntos que aún estén pendientes en la ronda se otorgan antes de calcular al ganador
+  const items=teams.filter(t=>rp(t.id)).map(t=>({id:t.id,d:rp(t.id)}));
+  if(items.length){items.forEach(it=>get(it.id).score+=it.d);hist.push({g:GN[$('sbGame').value],items,at:Date.now()});round={};save();refresh(false);renderRound();renderHist();
+    items.forEach((it,k)=>setTimeout(()=>{floatAt(rowMap.get(it.id),it.d);coin(k)},k*200));await X.sleep(700+items.length*200)}
   const top=sorted().slice(0,3);
   await podium(top.map(t=>t.id),'¡Ganador!','Marcador final',[],t=>`${t.score} pts`);
   shown=true;refresh(true);
