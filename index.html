@@ -580,9 +580,6 @@ h1{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;font-size:
       <button class="btn" id="wrep" data-sfx="alt" disabled>Repetir palabra</button>
     </div>
     <div class="pos" id="wpos" hidden>
-      <label>Fila<select id="wrow"></select></label>
-      <label>Columna<select id="wcol"></select></label>
-      <button class="btn main" id="wshow" data-sfx="alt">Ver respuesta</button>
       <button class="btn wide gold" id="wall" data-sfx="alt">Mostrar todas</button>
     </div>
   </aside>
@@ -1047,8 +1044,6 @@ grid.innerHTML='<span></span>'+Array.from({length:COLS},(_,c)=>`<span class="ax"
   Array.from({length:ROWS},(_,r)=>`<span class="ax">${r+1}</span>`+Array.from({length:COLS},(_,c)=>{const i=r*COLS+c;
   return `<button class="tag" data-i="${i}" tabindex="-1" aria-label="Fila ${r+1}, columna ${c+1}"><span class="in"><span class="face front">${i+1}</span><span class="face back"></span></span></button>`}).join('')).join('');
 const tags=[...grid.querySelectorAll('.tag')];
-$('wrow').innerHTML=Array.from({length:ROWS},(_,i)=>`<option>${i+1}</option>`).join('');
-$('wcol').innerHTML=Array.from({length:COLS},(_,i)=>`<option>${i+1}</option>`).join('');
 const lights=$('lights2');new ResizeObserver(()=>X.garland(lights,2)).observe(lights);
 
 // ajustes recordados
@@ -1126,7 +1121,7 @@ async function dictate(from){
 function finish(){
   phase='done';
   tags.forEach(t=>{t.classList.remove('now','open');t.classList.add('said');t.querySelector('.back').textContent=''});
-  msg.textContent='¡Fin del dictado! Toca una etiqueta o elige fila y columna';plainAnswer('');
+  msg.textContent='¡Fin del dictado! Toca una etiqueta para ver su palabra';plainAnswer('');
   ui();chime();speak('Fin del dictado');
 }
 async function start(){
@@ -1166,10 +1161,8 @@ function revealAll(){
 $('wgo').addEventListener('click',start);
 $('wpause').addEventListener('click',pauseToggle);
 $('wrep').addEventListener('click',repeat);
-$('wshow').addEventListener('click',()=>reveal((+$('wrow').value-1)*COLS+(+$('wcol').value-1)));
 $('wall').addEventListener('click',revealAll);
-grid.addEventListener('click',e=>{const t=e.target.closest('.tag');if(!t||phase!=='done')return;const i=+t.dataset.i;
-  $('wrow').value=Math.floor(i/COLS)+1;$('wcol').value=i%COLS+1;X.sfx('alt');reveal(i)});
+grid.addEventListener('click',e=>{const t=e.target.closest('.tag');if(!t||phase!=='done')return;const i=+t.dataset.i;X.sfx('alt');reveal(i)});
 document.addEventListener('keydown',e=>{
   if($('palabras').hidden||X.blocked()||e.target.closest('input,select,summary,button')||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
