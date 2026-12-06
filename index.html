@@ -397,6 +397,10 @@ h1{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;font-size:
 .podium{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
   background:radial-gradient(ellipse at 50% 110%,rgba(233,185,73,.35),transparent 60%),rgba(6,22,16,.95);animation:fadein .3s}
 .podium.out{animation:fadeout .35s forwards}
+.podium.wait{cursor:pointer}
+.ptap{position:absolute;bottom:14px;left:0;right:0;text-align:center;font:800 clamp(14px,1.4vw,18px)/1 Nunito,sans-serif;color:var(--mut);opacity:0;pointer-events:none}
+.podium.wait .ptap{animation:fadein .4s forwards,tapblink 1.6s .4s ease-in-out infinite}
+@keyframes tapblink{50%{opacity:.45}}
 .ptitle{position:absolute;top:8%;left:0;right:0;text-align:center;font:700 clamp(36px,5vw,72px)/1 "Mountains of Christmas",Georgia,serif;color:var(--gold);text-shadow:0 4px 0 #7a1420,0 0 40px rgba(233,185,73,.5);animation:countin .6s cubic-bezier(.3,1.6,.5,1)}
 .ptitle small{display:block;font:800 clamp(16px,1.6vw,22px)/1.4 Nunito,sans-serif;color:var(--mut);text-shadow:none}
 .pstage{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,2vw,26px);width:100%;padding:0 20px}
@@ -746,6 +750,7 @@ h1{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;font-size:
     </div>
     <div class="podium" id="podium" hidden aria-live="polite">
       <div class="ptitle" id="ptitle"></div>
+      <div class="ptap">Toca la pantalla para continuar</div>
       <div class="pstage">
         <div class="pcol pc2"><div class="pava"></div><div class="pname"></div><div class="pblock"><b>2.º</b><span>+2</span></div></div>
         <div class="pcol pc1"><div class="pava"></div><div class="pname"></div><div class="pblock"><b>1.º</b><span>+3</span></div></div>
@@ -1712,8 +1717,14 @@ async function podium(groups,head,title,val){
   for(const p of ord){await X.sleep(p===0?750:600);cols[p].classList.add('up');
     if(p===0){X.crash();setTimeout(()=>{X.fanfare();X.burstAt(cols[0].querySelector('.pava'),{n:90,speed:11})},500)}
     else{const t=X.now();X.brass(p===1?659.25:523.25,t,.35,.07);X.brass(p===1?783.99:659.25,t+.18,.5,.07)}}
-  await X.sleep(ord.includes(0)?2600:1700);
-  pd.classList.add('out');await X.sleep(360);pd.hidden=true;
+  await X.sleep(900);
+  pd.classList.add('wait');
+  await new Promise(res=>{
+    const done=e=>{if(e.type==='keydown'){if(!['Enter',' ','Escape'].includes(e.key))return;e.preventDefault();e.stopPropagation()}
+      pd.removeEventListener('pointerdown',done);document.removeEventListener('keydown',done,true);res()};
+    pd.addEventListener('pointerdown',done);document.addEventListener('keydown',done,true);
+  });
+  X.sfx('close','score');pd.classList.remove('wait');pd.classList.add('out');await X.sleep(360);pd.hidden=true;
 }
 function coin(k){if(!X.fxOn())return;const t=X.now(),b=[987.8,1174.7,1318.5,1568][k%4];X.tone(b,t,.12,.06,'square');X.tone(b*1.335,t+.08,.45,.06,'square');X.tone(b*2,t+.08,.5,.04,'sine')}
 async function award(){
