@@ -1219,7 +1219,20 @@ function ui(){
   X.duckFor=k=>k==='palabras'&&(phase==='run'||phase==='count')?.03:1;if(X.game==='palabras')X.Music.duck(X.duckFor('palabras'));
 }
 function resetTags(){timers.forEach(clearTimeout);timers=[];tags.forEach(t=>{t.className='tag';t.querySelector('.back').textContent=''})}
-function pick(){return X.shuffle(BANK.slice()).slice(0,N)}
+// mazo de palabras: cada ronda saca palabras que aún no han salido; nunca repite las de la ronda anterior.
+// Se guarda en el navegador para que recargar la página no lo reinicie.
+function pick(){
+  let d={left:[],last:[]};try{d=JSON.parse(localStorage.getItem('memnav-wdeck'))||d}catch(e){}
+  const inBank=new Set(BANK);let left=(d.left||[]).filter(w=>inBank.has(w));const last=new Set((d.last||[]).filter(w=>inBank.has(w)));
+  let out;
+  if(left.length>=N){out=left.slice(0,N);left=left.slice(N)}
+  else{ // se acabó el mazo: lo que quedaba primero, luego un mazo nuevo sin las palabras recién jugadas
+    out=left.slice();const fresh=X.shuffle(BANK.filter(w=>!last.has(w)&&!out.includes(w)));
+    const need=N-out.length;out=out.concat(fresh.slice(0,need));left=X.shuffle(fresh.slice(need).concat([...last]))}
+  out=X.shuffle(out);
+  try{localStorage.setItem('memnav-wdeck',JSON.stringify({left,last:out}))}catch(e){}
+  return out;
+}
 function bigAnswer(text){ans.classList.add('letters');ans.innerHTML=[...text].map((ch,i)=>`<span style="animation-delay:${i*50}ms">${ch===' '?'&nbsp;':X.esc(ch)}</span>`).join('')}
 function plainAnswer(text){ans.classList.remove('letters');ans.textContent=text}
 function mark(i){
