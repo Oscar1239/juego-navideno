@@ -510,11 +510,10 @@ h1{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;font-size:
             <label>Tiempo por paso (segundos)<input type="number" id="tspeed" min="0.4" max="5" step="0.1" value="1.2"></label>
             <label>Espera antes de ocultar (segundos)<input type="number" id="twait" min="0" max="30" step="0.5" value="2"></label>
             <label>Número de pasos
-              <select id="tnum"><option value="0">Según el nivel</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option></select></label>
-            <label class="chk"><input type="checkbox" id="ttrail" checked>Dejar rastro mientras avanza</label>
+              <select id="tnum"><option value="0">Según el nivel</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option selected>10</option><option>12</option></select></label>
             <label class="chk"><input type="checkbox" id="tarrow" checked>Mostrar la flecha de cada paso</label>
             <p class="hint">Las casillas se nombran con letra y número, por ejemplo C4 (columna C, fila 4).</p>
-            <p class="hint">Atajos: <kbd>Espacio</kbd> generar / siguiente · <kbd>M</kbd> mostrar ruta · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> dificultad</p>
+            <p class="hint">Atajos: <kbd>Espacio</kbd> generar / siguiente · <kbd>M</kbd> mostrar ruta</p>
           </div>
         </section>
       </div>
@@ -644,10 +643,8 @@ h1{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;font-size:
       <h1>Ruta del trineo</h1>
       <p class="sub" id="tround">Sigue al trineo y recuerda su camino</p>
     </header>
-    <div class="lvl" role="radiogroup" aria-label="Dificultad" id="tlvl">
-      <button role="radio" data-l="0" data-sfx="level"><b>Fácil</b><small>4 × 4 · 4 pasos</small></button>
-      <button role="radio" data-l="1" data-sfx="level"><b>Normal</b><small>5 × 5 · 6 pasos</small></button>
-      <button role="radio" data-l="2" data-sfx="level"><b>Difícil</b><small>6 × 6 · 9 pasos</small></button>
+    <div class="lvl" role="radiogroup" aria-label="Dificultad" id="tlvl" style="grid-template-columns:1fr">
+      <button role="radio" data-l="0" aria-checked="true" tabindex="-1"><b>Difícil</b><small>6 × 6 · 10 pasos</small></button>
     </div>
     <div class="status">
       <div class="msg" id="tmsg" aria-live="polite">Pulsa «Generar» para empezar</div>
@@ -1344,13 +1341,12 @@ layout();ui();
 <script>
 { // ===================== 4 · RUTA DEL TRINEO =====================
 const $=id=>document.getElementById(id),X=XM;
-const LV=[{n:4,k:4,t:'Fácil'},{n:5,k:6,t:'Normal'},{n:6,k:9,t:'Difícil'}];
+const LV=[{n:6,k:10,t:'Difícil'}];
 const D={U:[0,-1,'↑','Arriba'],D:[0,1,'↓','Abajo'],L:[-1,0,'←','Izquierda'],R:[1,0,'→','Derecha']};
 const LET='ABCDEFGH';
 const field=$('tfield'),grid=$('tgrid'),svg=$('tpath'),sl=$('sleigh'),fill=$('fill4'),msg=$('tmsg'),dir=$('tdir'),seq=$('tseq');
-let lvl=1,n=5,path=[],moves=[],phase='idle',runId=0,round=0,shown=0,cells=[];
-const st=X.store('memnav-t',['tspeed','twait','tnum','ttrail','tarrow']);
-if(st.s.lvl>=0&&st.s.lvl<3)lvl=st.s.lvl;
+let lvl=0,n=6,path=[],moves=[],phase='idle',runId=0,round=0,shown=0,cells=[];
+const st=X.store('memnav-t2',['tspeed','twait','tnum','tarrow']);
 const lights=$('lights4');new ResizeObserver(()=>X.garland(lights,1)).observe(lights);
 const name=i=>LET[i%n]+(Math.floor(i/n)+1);
 const home='<svg class="home" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4L3 19h5v17h24V19h5z" fill="#c8202f"/><path d="M8 19h24v17H8z" fill="#f2e2c2"/><rect x="16" y="24" width="8" height="12" fill="#6e3a22"/><path d="M3 19L20 4l17 15" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
@@ -1413,7 +1409,7 @@ async function run(id,mode){ // mode: play | replay | reveal
     if(id!==runId)return;
     const d=moves[s];if(d==='L')sl.classList.add('flip');if(d==='R')sl.classList.remove('flip');
     showDir(d);jingleStep(s);shown=s+1;placeSleigh(path[s+1]);
-    if($('ttrail').checked||nums)draw(nums,true);
+    if(nums)draw(nums,true);
     if(mode==='reveal')seq.insertAdjacentHTML('beforeend',`<span title="${D[d][3]}">${D[d][2]}<small>${s+1}</small></span>`);
     fill.style.width=((s+1)/moves.length*100)+'%';
     msg.textContent=(mode==='reveal'?'Recorrido: paso ':'Paso ')+`${s+1} de ${moves.length}`;
@@ -1458,12 +1454,10 @@ function setLevel(i){if(i===lvl||phase==='run'||phase==='reveal'||phase==='repla
 $('tgo').addEventListener('click',generate);
 $('treveal').addEventListener('click',reveal);
 $('treplay').addEventListener('click',replay);
-$('tlvl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLevel(+b.dataset.l)});
 document.addEventListener('keydown',e=>{
   if($('trineo').hidden||X.blocked()||e.target.closest('input,select,summary,button')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
   if(k===' '){e.preventDefault();if(!$('tgo').disabled)$('tgo').click()}
   else if(k==='m'&&phase==='hidden'){X.sfx('alt');reveal()}
-  else if(/^[123]$/.test(k)){X.sfx('level');setLevel(+k-1)}
 });
 document.addEventListener('gamechange',e=>{
   if(e.detail==='trineo'){X.garland(lights,1);if(path.length){draw(numbered());placeSleigh(path[Math.min(shown,path.length-1)],true)}}
