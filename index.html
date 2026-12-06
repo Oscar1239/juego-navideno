@@ -954,7 +954,7 @@ function clearT(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(ra
 function setBtns(){
   const go=$('go');
   go.textContent=phase==='idle'?'Generar':phase==='memo-end'?'Envolver':phase==='memo'?'Envolver ya':'Siguiente';
-  go.disabled=phase==='shuffle'||phase==='reveal';
+  go.disabled=phase==='shuffle'||phase==='reveal'||phase==='hidden';
   $('reveal').disabled=phase!=='hidden';
 }
 function runBar(ms,dir){
@@ -1268,7 +1268,7 @@ function makeChanges(b,k){
 }
 function ui(){
   $('cgo').textContent=phase==='idle'?'Generar':phase==='memo'?'Ya lo memoricé':'Siguiente';
-  $('cgo').disabled=phase==='show'||phase==='cover';
+  $('cgo').disabled=phase==='show'||phase==='cover'||phase==='ask';
   $('creveal').disabled=phase!=='ask';
   $('cagain').disabled=!(phase==='revealed'||phase==='orig');
   $('cagain').textContent=phase==='orig'?'Ver cómo quedó':'Ver original';
@@ -1392,7 +1392,7 @@ function makePath(k){
 }
 function ui(){
   $('tgo').textContent=phase==='idle'?'Generar':'Siguiente';
-  $('tgo').disabled=phase==='run'||phase==='reveal'||phase==='replay';
+  $('tgo').disabled=phase==='run'||phase==='reveal'||phase==='replay'||phase==='hidden';
   $('treveal').disabled=phase!=='hidden';
   $('treplay').disabled=phase!=='revealed';
 }
