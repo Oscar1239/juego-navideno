@@ -1177,7 +1177,7 @@ S.wvoice.addEventListener('change',()=>{onlineFailed=false;voiceNote()});
 // se usa automáticamente una voz instalada en el equipo (localService) y se sigue mostrando la palabra.
 let onlineFailed=false;
 addEventListener('online',()=>{onlineFailed=false;voiceNote()});addEventListener('offline',voiceNote);
-const localVoice=()=>voices.find(v=>v.localService&&/MX/i.test(v.lang))||voices.find(v=>v.localService)||null;
+const localVoice=()=>voices.find(v=>v.localService&&/sabina/i.test(v.name))||voices.find(v=>v.localService&&/MX/i.test(v.lang))||voices.find(v=>v.localService)||null;
 function pickVoice(){const v=voices[S.wvoice.value]||voices[0]||null;
   if(v&&!v.localService&&(onlineFailed||navigator.onLine===false))return localVoice()||v;return v}
 function voiceNote(){const el=document.getElementById('wvnote');if(!el)return;const v=voices[S.wvoice.value]||voices[0],lv=localVoice();
