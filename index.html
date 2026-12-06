@@ -544,7 +544,7 @@ h1{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;font-size:
             <label>Tiempo por paso (segundos)<input type="number" id="tspeed" min="0.4" max="5" step="0.1" value="1.2"></label>
             <label>Espera antes de ocultar (segundos)<input type="number" id="twait" min="0" max="30" step="0.5" value="2"></label>
             <label>Número de pasos
-              <select id="tnum"><option value="0" selected>Aleatorio (9 a 12)</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option></select></label>
+              <select id="tnum"><option value="0" selected>Aleatorio (6 a 9)</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option></select></label>
             <label class="chk"><input type="checkbox" id="tdiag" checked>Permitir movimientos en diagonal</label>
             <label class="chk"><input type="checkbox" id="tarrow" checked>Mostrar la flecha de cada paso</label>
             <p class="hint">Las casillas se nombran con letra y número, por ejemplo C4 (columna C, fila 4).</p>
@@ -676,7 +676,7 @@ h1{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;font-size:
       <p class="sub" id="tround">Sigue al trineo y recuerda su camino</p>
     </header>
     <div class="lvl" role="radiogroup" aria-label="Dificultad" id="tlvl" style="display:none" aria-hidden="true">
-      <button role="radio" data-l="0" aria-checked="true" tabindex="-1"><b>Difícil</b><small>6 × 6 · 9 a 12 pasos</small></button>
+      <button role="radio" data-l="0" aria-checked="true" tabindex="-1"><b>Difícil</b><small>6 × 6 · 6 a 9 pasos</small></button>
     </div>
     <div class="status">
       <div class="msg" id="tmsg" aria-live="polite">Pulsa «Generar» para empezar</div>
@@ -1486,7 +1486,7 @@ function makePath(k){
     const start=X.rnd(n*n),p=[start],m=[],seen=new Set([start]);let ok=true;
     for(let s=0;s<k;s++){const i=p[p.length-1],x=i%n,y=Math.floor(i/n);
       const opts=dirs().filter(d=>{const nx=x+D[d][0],ny=y+D[d][1];return nx>=0&&ny>=0&&nx<n&&ny<n&&!seen.has(ny*n+nx)});
-      if(!opts.length){ok=false;break}const d=opts[X.rnd(opts.length)],j=(y+D[d][1])*n+x+D[d][0];p.push(j);m.push(d);seen.add(j)}
+      if(!opts.length){ok=false;break}const nd=m.filter(d=>d.length>1).length,wts=opts.map(d=>d.length>1?(nd>=2?0:1):4);if(!wts.some(x=>x)){ok=false;break}let r=Math.random()*wts.reduce((a,b)=>a+b,0),q=0;while(r>=wts[q]){r-=wts[q];q++}const d=opts[q],j=(y+D[d][1])*n+x+D[d][0];p.push(j);m.push(d);seen.add(j)}
     if(ok)return {p,m};
   }
   return {p:[0],m:[]};
@@ -1528,7 +1528,7 @@ function finale(quiet){
 }
 async function generate(){
   X.audio();TM.stop();const id=++runId;round++;$('tround').textContent='Ronda '+round;
-  const k=+$('tnum').value||9+Math.floor(Math.random()*4);
+  const k=+$('tnum').value||6+Math.floor(Math.random()*4);
   ({p:path,m:moves}=makePath(k));seq.innerHTML='';
   cells.forEach(c=>{c.classList.remove('end','boom');c.innerHTML=''});cells[path[0]].innerHTML=home;
   phase='run';ui();fill.style.width='0';
