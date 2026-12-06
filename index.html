@@ -481,11 +481,11 @@ h1{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;font-size:
         <section class="dsec" data-for="palabras" hidden>
           <h3>Dictado navideño</h3>
           <div class="set">
-            <label>Pausa entre palabras (segundos)<input type="number" id="wgap" min="0" max="30" step="0.5" value="3"></label>
+            <label>Pausa entre palabras (segundos)<input type="number" id="wgap" min="0" max="30" step="0.25" value="0.25"></label>
             <label>Velocidad de la voz
-              <select id="wrate"><option value="0.75">Lenta</option><option value="0.9" selected>Normal</option><option value="1.1">Rápida</option></select></label>
+              <select id="wrate"><option value="0.75" selected>Lenta</option><option value="0.9">Normal</option><option value="1.1">Rápida</option></select></label>
             <label>Voz<select id="wvoice"><option value="">Automática (español)</option></select></label>
-            <label class="chk"><input type="checkbox" id="wsee">Mostrar la palabra mientras se dicta</label>
+            <label class="chk"><input type="checkbox" id="wsee" checked>Mostrar la palabra mientras se dicta</label>
             <p class="hint">La música baja sola mientras se dicta. Las posiciones se leen de izquierda a derecha y de arriba abajo.</p>
             <p class="hint">Atajos: <kbd>Espacio</kbd> iniciar / pausar · <kbd>R</kbd> repetir</p>
           </div>
@@ -1056,9 +1056,9 @@ const lights=$('lights2');new ResizeObserver(()=>X.garland(lights,2)).observe(li
 
 // ajustes recordados
 const S={wgap:$('wgap'),wrate:$('wrate'),wsee:$('wsee'),wvoice:$('wvoice')};
-let saved={};try{saved=JSON.parse(localStorage.getItem('memnav-w')||'{}')}catch(e){}
+let saved={};try{saved=JSON.parse(localStorage.getItem('memnav-w2')||'{}')}catch(e){}
 ['wgap','wrate','wsee'].forEach(k=>{if(k in saved)S[k].type==='checkbox'?S[k].checked=saved[k]:S[k].value=saved[k]});
-const save=()=>{try{const o={};for(const k in S)o[k]=S[k].type==='checkbox'?S[k].checked:S[k].value;localStorage.setItem('memnav-w',JSON.stringify(o))}catch(e){}};
+const save=()=>{try{const o={};for(const k in S)o[k]=S[k].type==='checkbox'?S[k].checked:S[k].value;localStorage.setItem('memnav-w2',JSON.stringify(o))}catch(e){}};
 Object.values(S).forEach(el=>el.addEventListener('change',save));
 
 // voz
@@ -1070,7 +1070,7 @@ function loadVoices(){
   const rank=v=>(/MX/i.test(v.lang)?0:/US|419/i.test(v.lang)?1:/ES/i.test(v.lang)?3:2);
   voices.sort((a,b)=>rank(a)-rank(b));
   S.wvoice.innerHTML='<option value="">Automática (español)</option>'+voices.map((v,i)=>`<option value="${i}">${X.esc(v.name)} (${X.esc(v.lang)})</option>`).join('');
-  const want=saved.wvoice;if(want&&voices[want])S.wvoice.value=want;
+  const want=saved.wvoice,dalia=voices.findIndex(v=>/dalia/i.test(v.name));if(want&&voices[want])S.wvoice.value=want;else if(!saved.wvoice&&dalia>=0)S.wvoice.value=String(dalia);
 }
 if(tts){loadVoices();speechSynthesis.addEventListener?.('voiceschanged',loadVoices)}
 else{S.wsee.checked=true;S.wsee.disabled=true}
