@@ -722,7 +722,7 @@ h1{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;font-size:
         <p class="hint">Suma o resta con + y − en cada equipo. El total permanece oculto hasta que pulses «Ver ganador».</p>
         <ul class="rsum" id="sbRound"></ul>
         <label class="glabel">Juego
-          <select id="sbGame"><option value="colores">Memoria navideña</option><option value="palabras">Dictado navideño</option><option value="cambio">¿Qué cambió?</option><option value="trineo">Ruta del trineo</option><option value="otro">Otra prueba</option></select></label>
+          <select id="sbGame"><option value="colores">Memoria navideña</option><option value="palabras">Dictado navideño</option><option value="cambio">¿Qué cambió?</option><option value="trineo">Ruta del trineo</option><option value="postit">Post it</option><option value="vestirse">Juego de Vestirse</option><option value="otro">Otra prueba</option></select></label>
         <button class="btn main" id="sbGive" disabled>Otorgar puntos y ver clasificación</button>
         <button class="btn" id="sbClear" disabled>Borrar puntos de la ronda</button>
         <button class="btn gold" id="sbWin">🏆 Ver ganador</button>
@@ -1619,7 +1619,7 @@ const PAL=['#c8202f','#2f9e5a','#2d6be4','#e2a21b','#a05ee8','#ff5fa8','#16a3b5'
 const DEF=[['Equipo 1','🦌','#c8202f',['Alina','Mague','Alfonso','Wendy','Manuel']],
            ['Equipo 2','⛄','#2d6be4',['Fernando','Gael','Silvana','Chabela','Lupe']],
            ['Equipo 3','🎄','#2f9e5a',['Chole','Karen','Poncho','Abuela','Abuelo']]];
-const GN={colores:'Memoria navideña',palabras:'Dictado navideño',cambio:'¿Qué cambió?',trineo:'Ruta del trineo',otro:'Otra prueba'};
+const GN={colores:'Memoria navideña',palabras:'Dictado navideño',cambio:'¿Qué cambió?',trineo:'Ruta del trineo',postit:'Post it',vestirse:'Juego de Vestirse',otro:'Otra prueba'};
 const MED=['🥇','🥈','🥉'],PTS=[3,2,1],PCOL=['var(--g1)','var(--g2)','var(--g3)'];
 const uid=()=>Math.random().toString(36).slice(2,9);
 const defaults=()=>DEF.map(([name,emoji,color,mem])=>({id:uid(),name,emoji,color,score:0,members:mem.map(n=>({id:uid(),name:n})),drawn:[]}));
@@ -1857,12 +1857,14 @@ function setView(v){
   if(v==='board'){build();renderHist()}else if(v==='edit')buildEdit();else renderDraw();
 }
 let opener=null;
+let autoGame=null;
 function open(v){
   if(!sb.hidden&&!sb.classList.contains('closing')){if(typeof v==='string'&&!busy)setView(v);return}
   if(!sb.hidden&&!sb.classList.contains('closing'))return;
   opener=document.activeElement;
   sb.hidden=false;sb.classList.remove('closing');sb.classList.add('opening');setTimeout(()=>sb.classList.remove('opening'),1100);
-  $('sbGame').value=X.game in GN?X.game:'otro';
+  // solo se elige el juego automáticamente si cambiaste de pestaña; así se respeta «Post it», «Juego de Vestirse», etc.
+  if(X.game!==autoGame){autoGame=X.game;$('sbGame').value=X.game in GN?X.game:'otro'}
   setView(typeof v==='string'?v:'board');X.sfx('open','score');$('sbClose').focus();
 }
 function close(){
