@@ -1165,10 +1165,10 @@ let voices=[];
 function loadVoices(){
   if(!tts)return;
   voices=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
-  const rank=v=>(/MX/i.test(v.lang)?0:/US|419/i.test(v.lang)?1:/ES/i.test(v.lang)?3:2);
+  const rank=v=>(/dalia/i.test(v.name)?-2:/sabina/i.test(v.name)?-1:/MX/i.test(v.lang)?0:/US|419/i.test(v.lang)?1:/ES/i.test(v.lang)?3:2);
   voices.sort((a,b)=>rank(a)-rank(b));
-  S.wvoice.innerHTML='<option value="">Automática (español)</option>'+voices.map((v,i)=>`<option value="${i}">${X.esc(v.name)} (${X.esc(v.lang)})</option>`).join('');
-  const want=saved.wvoice,dalia=voices.findIndex(v=>/dalia/i.test(v.name));if(want&&voices[want])S.wvoice.value=want;else if(!saved.wvoice&&dalia>=0)S.wvoice.value=String(dalia);
+  S.wvoice.innerHTML='<option value="">Automática (español)</option>'+voices.map(v=>`<option value="${X.esc(v.name)}">${X.esc(v.name)} (${X.esc(v.lang)})</option>`).join('');
+  const want=saved.wvoice,def=voices[0];if(want&&voices.some(v=>v.name===want))S.wvoice.value=want;else if(def)S.wvoice.value=def.name;
 }
 if(tts){loadVoices();speechSynthesis.addEventListener?.('voiceschanged',()=>{loadVoices();voiceNote()})}
 else{S.wsee.checked=true;S.wsee.disabled=true}
@@ -1178,9 +1178,10 @@ S.wvoice.addEventListener('change',()=>{onlineFailed=false;voiceNote()});
 let onlineFailed=false;
 addEventListener('online',()=>{onlineFailed=false;voiceNote()});addEventListener('offline',voiceNote);
 const localVoice=()=>voices.find(v=>v.localService&&/sabina/i.test(v.name))||voices.find(v=>v.localService&&/MX/i.test(v.lang))||voices.find(v=>v.localService)||null;
-function pickVoice(){const v=voices[S.wvoice.value]||voices[0]||null;
+const chosen=()=>voices.find(v=>v.name===S.wvoice.value)||voices[0]||null;
+function pickVoice(){const v=chosen();
   if(v&&!v.localService&&(onlineFailed||navigator.onLine===false))return localVoice()||v;return v}
-function voiceNote(){const el=document.getElementById('wvnote');if(!el)return;const v=voices[S.wvoice.value]||voices[0],lv=localVoice();
+function voiceNote(){const el=document.getElementById('wvnote');if(!el)return;const v=chosen(),lv=localVoice();
   el.textContent=v&&!v.localService&&(onlineFailed||navigator.onLine===false)?(lv?`Sin internet: se usa la voz local «${lv.name.replace(/^Microsoft\s+/,'').split(' - ')[0]}».`:'Sin internet y sin voz local: solo se mostrará la palabra.'):''}
 function speakWith(text,v){
   return new Promise(res=>{
