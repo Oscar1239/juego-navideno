@@ -136,6 +136,11 @@ h1{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;font-size:
 .count{font:700 clamp(48px,6vw,80px)/1 "Mountains of Christmas",Georgia,serif;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(233,185,73,.4);min-height:1em}
 .count.bump{animation:countin .4s cubic-bezier(.3,1.6,.5,1)}
 @keyframes countin{from{transform:scale(1.3);opacity:.4}}
+.count{transform-origin:left center}
+.status{overflow:hidden}
+.side{scrollbar-width:none;overflow-x:hidden}
+.side::-webkit-scrollbar{display:none}
+.sb-board,.sb-draw,.sb-edit,.sb-award{overflow-x:hidden}
 .ctrls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .btn{position:relative;min-height:52px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font-weight:800;cursor:pointer;
   transition:transform .15s,background .15s,box-shadow .15s,opacity .2s;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.15}
