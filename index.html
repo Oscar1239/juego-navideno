@@ -519,6 +519,7 @@ h1{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;font-size:
             <label>Velocidad de la voz
               <select id="wrate"><option value="0.75" selected>Lenta</option><option value="0.9">Normal</option><option value="1.1">Rápida</option></select></label>
             <label>Voz<select id="wvoice"><option value="">Automática (español)</option></select></label>
+            <p class="hint" id="wvnote" aria-live="polite"></p>
             <label class="chk"><input type="checkbox" id="wsee" checked>Mostrar la palabra mientras se dicta</label>
             <p class="hint">La música baja sola mientras se dicta. Las posiciones se leen de izquierda a derecha y de arriba abajo.</p>
             <p class="hint">Atajos: <kbd>Espacio</kbd> iniciar / pausar · <kbd>R</kbd> repetir</p>
@@ -1169,19 +1170,37 @@ function loadVoices(){
   S.wvoice.innerHTML='<option value="">Automática (español)</option>'+voices.map((v,i)=>`<option value="${i}">${X.esc(v.name)} (${X.esc(v.lang)})</option>`).join('');
   const want=saved.wvoice,dalia=voices.findIndex(v=>/dalia/i.test(v.name));if(want&&voices[want])S.wvoice.value=want;else if(!saved.wvoice&&dalia>=0)S.wvoice.value=String(dalia);
 }
-if(tts){loadVoices();speechSynthesis.addEventListener?.('voiceschanged',loadVoices)}
+if(tts){loadVoices();speechSynthesis.addEventListener?.('voiceschanged',()=>{loadVoices();voiceNote()})}
 else{S.wsee.checked=true;S.wsee.disabled=true}
-function speak(text){
+S.wvoice.addEventListener('change',()=>{onlineFailed=false;voiceNote()});
+// Las voces «Online» (como Dalia) necesitan internet. Sin conexión, o si una falla o no arranca,
+// se usa automáticamente una voz instalada en el equipo (localService) y se sigue mostrando la palabra.
+let onlineFailed=false;
+addEventListener('online',()=>{onlineFailed=false;voiceNote()});addEventListener('offline',voiceNote);
+const localVoice=()=>voices.find(v=>v.localService&&/MX/i.test(v.lang))||voices.find(v=>v.localService)||null;
+function pickVoice(){const v=voices[S.wvoice.value]||voices[0]||null;
+  if(v&&!v.localService&&(onlineFailed||navigator.onLine===false))return localVoice()||v;return v}
+function voiceNote(){const el=document.getElementById('wvnote');if(!el)return;const v=voices[S.wvoice.value]||voices[0],lv=localVoice();
+  el.textContent=v&&!v.localService&&(onlineFailed||navigator.onLine===false)?(lv?`Sin internet: se usa la voz local «${lv.name.replace(/^Microsoft\s+/,'').split(' - ')[0]}».`:'Sin internet y sin voz local: solo se mostrará la palabra.'):''}
+function speakWith(text,v){
   return new Promise(res=>{
-    if(!tts){setTimeout(res,900);return}
-    const u=new SpeechSynthesisUtterance(text),v=voices[S.wvoice.value]||voices[0];
+    const u=new SpeechSynthesisUtterance(text);
     if(v){u.voice=v;u.lang=v.lang}else u.lang='es-MX';
     u.rate=parseFloat(S.wrate.value)||.9;
-    let done=false;const fin=()=>{if(!done){done=true;clearTimeout(to);res()}};
-    const to=setTimeout(fin,1500+text.length*250);
-    u.onend=fin;u.onerror=fin;
-    try{speechSynthesis.speak(u)}catch(e){fin()}
+    let done=false,started=false;const fin=ok=>{if(!done){done=true;clearTimeout(to);clearTimeout(st);res(ok)}};
+    const to=setTimeout(()=>fin(started),1500+text.length*250);
+    // una voz en línea sin internet suele quedarse muda sin avisar: si no arranca en 2.5 s se da por fallida
+    const st=v&&!v.localService?setTimeout(()=>{if(!started){try{speechSynthesis.cancel()}catch(e){}fin(false)}},3000):0;
+    u.onstart=()=>{started=true;clearTimeout(st)};
+    u.onend=()=>fin(true);u.onerror=e=>fin(e&&(e.error==='interrupted'||e.error==='canceled')?true:started);
+    try{speechSynthesis.speak(u)}catch(e){fin(false)}
   });
+}
+async function speak(text){
+  if(!tts){await X.sleep(900);return}
+  const v=pickVoice();const ok=await speakWith(text,v);
+  if(!ok&&v&&!v.localService){const lv=localVoice();onlineFailed=true;voiceNote();
+    if(lv){await speakWith(text,lv)}else{await X.sleep(900)}}
 }
 const hush=()=>{if(tts)try{speechSynthesis.cancel()}catch(e){}};
 // efectos propios: marimba
@@ -1897,6 +1916,10 @@ document.addEventListener('keydown',e=>{
   else if(k==='s'&&$('sb').hidden){closeSet();X.openScore('draw')}
 });
 }
+</script>
+<script>
+// modo sin conexión (solo en el sitio publicado): guarda todo para abrirlo aunque no haya internet
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
